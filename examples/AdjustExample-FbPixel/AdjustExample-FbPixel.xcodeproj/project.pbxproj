@@ -7,6 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		071D99D03058364F008EB498 /* SceneDelegate.m in Sources */ = {isa = PBXBuildFile; fileRef = 071D99CF3058364F008EB498 /* SceneDelegate.m */; };
 		07AF832327BD3CBF00C5DD9E /* Main.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 07AF832227BD3CBF00C5DD9E /* Main.storyboard */; };
 		0A584DB62C3EA9070071A651 /* AdjustSigSdk.xcframework in Frameworks */ = {isa = PBXBuildFile; fileRef = 0A584DB42C3EA9070071A651 /* AdjustSigSdk.xcframework */; };
 		0A584DB72C3EA9070071A651 /* AdjustSigSdk.xcframework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = 0A584DB42C3EA9070071A651 /* AdjustSigSdk.xcframework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
@@ -36,6 +37,8 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
+		071D99CE3058364F008EB498 /* SceneDelegate.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = SceneDelegate.h; sourceTree = "<group>"; };
+		071D99CF3058364F008EB498 /* SceneDelegate.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = SceneDelegate.m; sourceTree = "<group>"; };
 		07AF832227BD3CBF00C5DD9E /* Main.storyboard */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; path = Main.storyboard; sourceTree = "<group>"; };
 		0A584DB42C3EA9070071A651 /* AdjustSigSdk.xcframework */ = {isa = PBXFileReference; expectedSignature = "AppleDeveloperProgram:QGUGW9AUMK:adeven GmbH"; lastKnownFileType = wrapper.xcframework; name = AdjustSigSdk.xcframework; path = ../../AdjustSignature/AdjustSigSdk.xcframework; sourceTree = "<group>"; };
 		0A584DB52C3EA9070071A651 /* libAdjustBridge.a */ = {isa = PBXFileReference; explicitFileType = archive.ar; path = libAdjustBridge.a; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -93,6 +96,8 @@
 				9D9D1532212EB3920081445E /* AppDelegate.m */,
 				9D9D15E7212EB5230081445E /* WKWebViewController.h */,
 				9D9D15E6212EB5230081445E /* WKWebViewController.m */,
+				071D99CE3058364F008EB498 /* SceneDelegate.h */,
+				071D99CF3058364F008EB498 /* SceneDelegate.m */,
 				9D9D153A212EB3940081445E /* Assets.xcassets */,
 				07AF832227BD3CBF00C5DD9E /* Main.storyboard */,
 				9D9D153C212EB3940081445E /* LaunchScreen.storyboard */,
@@ -191,6 +196,7 @@
 				9D9D15E9212EB5230081445E /* WKWebViewController.m in Sources */,
 				9D9D1541212EB3940081445E /* main.m in Sources */,
 				9D9D1533212EB3920081445E /* AppDelegate.m in Sources */,
+				071D99D03058364F008EB498 /* SceneDelegate.m in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
