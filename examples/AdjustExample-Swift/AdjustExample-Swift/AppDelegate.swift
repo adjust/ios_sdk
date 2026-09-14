@@ -10,8 +10,6 @@ import UIKit
 
 @UIApplicationMain
 class AppDelegate: UIResponder, UIApplicationDelegate, AdjustDelegate {
-    var window: UIWindow?
-
     func application(_ application: UIApplication, didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?) -> Bool {
         let appToken = "2fm9gkqubvpc"
         let environment = ADJEnvironmentSandbox
@@ -39,26 +37,6 @@ class AppDelegate: UIResponder, UIApplicationDelegate, AdjustDelegate {
         // Initialise the SDK.
         Adjust.initSdk(adjustConfig!)
 
-        return true
-    }
-
-    func application(_ app: UIApplication, open url: URL, options: [UIApplication.OpenURLOptionsKey : Any] = [:]) -> Bool {
-        print("Scheme based deep link opened an app: \(url.absoluteString)")
-        // add your code below to handle deep link
-        // (e.g., open deep link content)
-        // url object contains the deep link
-
-        // Call the below method to send deep link to Adjust backend
-        Adjust.processDeeplink(ADJDeeplink(deeplink: url)!)
-        return true
-    }
-
-    func application(_ application: UIApplication, continue userActivity: NSUserActivity, restorationHandler: @escaping ([UIUserActivityRestoring]?) -> Void) -> Bool {
-        if (userActivity.activityType == NSUserActivityTypeBrowsingWeb) {
-            print("Universal link opened an app: \(userActivity.webpageURL!.absoluteString)")
-            // Pass deep link to Adjust in order to potentially reattribute user.
-            Adjust.processDeeplink(ADJDeeplink(deeplink: userActivity.webpageURL!)!)
-        }
         return true
     }
 
@@ -98,38 +76,16 @@ class AppDelegate: UIResponder, UIApplicationDelegate, AdjustDelegate {
         return true
     }
 
-    func applicationWillResignActive(_ application: UIApplication) {
-    }
-
-    func applicationDidEnterBackground(_ application: UIApplication) {
-    }
-
-    func applicationWillEnterForeground(_ application: UIApplication) {
-    }
-
-    func applicationDidBecomeActive(_ application: UIApplication) {
-        // Show ATT dialog.
-        Adjust.requestAppTrackingAuthorization { status in
-            switch status {
-            case 0:
-                // ATTrackingManagerAuthorizationStatusNotDetermined case
-                break
-            case 1:
-                // ATTrackingManagerAuthorizationStatusRestricted case
-                break
-            case 2:
-                // ATTrackingManagerAuthorizationStatusDenied case
-                break
-            case 3:
-                // ATTrackingManagerAuthorizationStatusAuthorized case
-                break
-            default:
-                break
-            }
-        }
-    }
-
     func applicationWillTerminate(_ application: UIApplication) {
+    }
+
+    // MARK: UISceneSession Lifecycle
+
+    func application(_ application: UIApplication, configurationForConnecting connectingSceneSession: UISceneSession, options: UIScene.ConnectionOptions) -> UISceneConfiguration {
+        return UISceneConfiguration(name: "Default Configuration", sessionRole: connectingSceneSession.role)
+    }
+
+    func application(_ application: UIApplication, didDiscardSceneSessions sceneSessions: Set<UISceneSession>) {
     }
 }
 

@@ -48,25 +48,6 @@
     return YES;
 }
 
-- (BOOL)application:(UIApplication *)app openURL:(NSURL *)url options:(NSDictionary<UIApplicationOpenURLOptionsKey,id> *)options {
-    NSLog(@"Scheme based deep link opened an app: %@", url);
-
-    // Call the below method to send deep link to Adjust backend
-    [Adjust processDeeplink:[[ADJDeeplink alloc] initWithDeeplink:url]];
-
-    return YES;
-}
-
-- (BOOL)application:(UIApplication *)application continueUserActivity:(NSUserActivity *)userActivity restorationHandler:(void (^)(NSArray<id<UIUserActivityRestoring>> *restorableObjects))restorationHandler {
-    if ([[userActivity activityType] isEqualToString:NSUserActivityTypeBrowsingWeb]) {
-        NSLog(@"Universal link opened an app: %@", [userActivity webpageURL]);
-        // Pass deep link to Adjust in order to potentially reattribute user.
-        [Adjust processDeeplink:[[ADJDeeplink alloc] initWithDeeplink:[userActivity webpageURL]]];
-    }
-
-    return YES;
-}
-
 - (void)adjustAttributionChanged:(ADJAttribution *)attribution {
     NSLog(@"Attribution callback called!");
     NSLog(@"Attribution: %@", attribution);
@@ -111,25 +92,16 @@
     NSLog(@"Conversion value dictionary: \n%@", data.description);
 }
 
-- (void)applicationWillResignActive:(UIApplication *)application {
-}
-
-- (void)applicationDidEnterBackground:(UIApplication *)application {
-}
-
-- (void)applicationWillEnterForeground:(UIApplication *)application {
-}
-
-- (void)applicationDidBecomeActive:(UIApplication *)application {
-    // Show ATT dialog.
-    if (@available(iOS 14, *)) {
-        [Adjust requestAppTrackingAuthorizationWithCompletionHandler:^(NSUInteger status) {
-            // Process user's response.
-        }];
-    }
-}
-
 - (void)applicationWillTerminate:(UIApplication *)application {
+}
+
+#pragma mark - UISceneSession lifecycle
+
+- (UISceneConfiguration *)application:(UIApplication *)application configurationForConnectingSceneSession:(UISceneSession *)connectingSceneSession options:(UISceneConnectionOptions *)options {
+    return [[UISceneConfiguration alloc] initWithName:@"Default Configuration" sessionRole:connectingSceneSession.role];
+}
+
+- (void)application:(UIApplication *)application didDiscardSceneSessions:(NSSet<UISceneSession *> *)sceneSessions {
 }
 
 @end

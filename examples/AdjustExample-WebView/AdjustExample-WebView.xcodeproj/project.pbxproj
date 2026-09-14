@@ -7,6 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		072082093057F8EB006F9B3B /* SceneDelegate.m in Sources */ = {isa = PBXBuildFile; fileRef = 072082083057F8EB006F9B3B /* SceneDelegate.m */; };
 		07D5CB242C57E82700C112DC /* WKWebViewController.m in Sources */ = {isa = PBXBuildFile; fileRef = 07D5CB232C57E82700C112DC /* WKWebViewController.m */; };
 		0A584DA12C3EA6C40071A651 /* AdjustSigSdk.xcframework in Frameworks */ = {isa = PBXBuildFile; fileRef = 0A584D9F2C3EA6C40071A651 /* AdjustSigSdk.xcframework */; };
 		0A584DA22C3EA6C40071A651 /* AdjustSigSdk.xcframework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = 0A584D9F2C3EA6C40071A651 /* AdjustSigSdk.xcframework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
@@ -40,6 +41,8 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
+		072082073057F8EB006F9B3B /* SceneDelegate.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = SceneDelegate.h; sourceTree = "<group>"; };
+		072082083057F8EB006F9B3B /* SceneDelegate.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = SceneDelegate.m; sourceTree = "<group>"; };
 		07D5CB222C57E82700C112DC /* WKWebViewController.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = WKWebViewController.h; sourceTree = "<group>"; };
 		07D5CB232C57E82700C112DC /* WKWebViewController.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = WKWebViewController.m; sourceTree = "<group>"; };
 		0A584D9F2C3EA6C40071A651 /* AdjustSigSdk.xcframework */ = {isa = PBXFileReference; expectedSignature = "AppleDeveloperProgram:QGUGW9AUMK:adeven GmbH"; lastKnownFileType = wrapper.xcframework; name = AdjustSigSdk.xcframework; path = ../../AdjustSignature/AdjustSigSdk.xcframework; sourceTree = "<group>"; };
@@ -104,6 +107,8 @@
 			children = (
 				9D9A99D81D0B699A0022FFCE /* AppDelegate.h */,
 				9D9A99D91D0B699A0022FFCE /* AppDelegate.m */,
+				072082073057F8EB006F9B3B /* SceneDelegate.h */,
+				072082083057F8EB006F9B3B /* SceneDelegate.m */,
 				07D5CB222C57E82700C112DC /* WKWebViewController.h */,
 				07D5CB232C57E82700C112DC /* WKWebViewController.m */,
 				9D1082B31CFDAF8E0050568B /* Assets.xcassets */,
@@ -225,6 +230,7 @@
 				9D9A99DA1D0B699A0022FFCE /* AppDelegate.m in Sources */,
 				9D1082A91CFDAF8E0050568B /* main.m in Sources */,
 				07D5CB242C57E82700C112DC /* WKWebViewController.m in Sources */,
+				072082093057F8EB006F9B3B /* SceneDelegate.m in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

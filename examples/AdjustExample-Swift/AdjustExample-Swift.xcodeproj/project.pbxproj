@@ -7,6 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		072082033057E520006F9B3B /* SceneDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 072082023057E520006F9B3B /* SceneDelegate.swift */; };
 		0A584D972C3EA56F0071A651 /* AdjustSigSdk.xcframework in Frameworks */ = {isa = PBXBuildFile; fileRef = 0A584D952C3EA56F0071A651 /* AdjustSigSdk.xcframework */; };
 		0A584D982C3EA56F0071A651 /* AdjustSigSdk.xcframework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = 0A584D952C3EA56F0071A651 /* AdjustSigSdk.xcframework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
 		0A584D992C3EA56F0071A651 /* libAdjust.a in Frameworks */ = {isa = PBXBuildFile; fileRef = 0A584D962C3EA56F0071A651 /* libAdjust.a */; };
@@ -35,6 +36,7 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
+		072082023057E520006F9B3B /* SceneDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SceneDelegate.swift; sourceTree = "<group>"; };
 		0A584D952C3EA56F0071A651 /* AdjustSigSdk.xcframework */ = {isa = PBXFileReference; expectedSignature = "AppleDeveloperProgram:QGUGW9AUMK:adeven GmbH"; lastKnownFileType = wrapper.xcframework; name = AdjustSigSdk.xcframework; path = ../../AdjustSignature/AdjustSigSdk.xcframework; sourceTree = "<group>"; };
 		0A584D962C3EA56F0071A651 /* libAdjust.a */ = {isa = PBXFileReference; explicitFileType = archive.ar; path = libAdjust.a; sourceTree = BUILT_PRODUCTS_DIR; };
 		0A584D9B2C3EA5980071A651 /* AdjustExample-Swift-Bridging-Header.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "AdjustExample-Swift-Bridging-Header.h"; sourceTree = "<group>"; };
@@ -90,6 +92,7 @@
 			children = (
 				9D319B9823054502000E28A6 /* AdjustExample-Swift.entitlements */,
 				9DF7A9C51CB4ECA600D3591F /* AppDelegate.swift */,
+				072082023057E520006F9B3B /* SceneDelegate.swift */,
 				9DF7A9C71CB4ECA600D3591F /* ViewControllerSwift.swift */,
 				9DF7A9C91CB4ECA600D3591F /* Main.storyboard */,
 				9DF7A9CE1CB4ECA600D3591F /* LaunchScreen.storyboard */,
@@ -202,6 +205,7 @@
 			files = (
 				9DF7A9C81CB4ECA600D3591F /* ViewControllerSwift.swift in Sources */,
 				9DF7A9C61CB4ECA600D3591F /* AppDelegate.swift in Sources */,
+				072082033057E520006F9B3B /* SceneDelegate.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
