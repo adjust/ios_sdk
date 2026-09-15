@@ -265,7 +265,11 @@
 */
 
 - (void)session:(nonnull WCSession *)session activationDidCompleteWithState:(WCSessionActivationState)activationState error:(nullable NSError *)error {
-
+    if (error != nil) {
+        NSLog(@"WCSession activation failed with error: %@", error);
+    } else {
+        NSLog(@"WCSession activated with state: %ld", (long)activationState);
+    }
 }
 
 @end
