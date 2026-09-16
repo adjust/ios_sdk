@@ -24,10 +24,8 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         if let userActivity = connectionOptions.userActivities.first ?? session.stateRestorationActivity {
             self.scene(scene, continue: userActivity)
         }
-        if let url = connectionOptions.urlContexts.first?.url {
-            print("Scheme based deep link opened an app: \(url.absoluteString)")
-            // Call the below method to send deep link to Adjust backend
-            Adjust.processDeeplink(ADJDeeplink(deeplink: url)!)
+        if !connectionOptions.urlContexts.isEmpty {
+            self.scene(scene, openURLContexts: connectionOptions.urlContexts)
         }
     }
 

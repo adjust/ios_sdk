@@ -32,11 +32,8 @@
         [self scene:scene continueUserActivity:userActivity];
     }
 
-    NSURL *url = connectionOptions.URLContexts.anyObject.URL;
-    if (url != nil) {
-        NSLog(@"Scheme based deep link opened an app: %@", url);
-        // Call the below method to send deep link to Adjust backend
-        [Adjust processDeeplink:[[ADJDeeplink alloc] initWithDeeplink:url]];
+    if (connectionOptions.URLContexts.count > 0) {
+        [self scene:scene openURLContexts:connectionOptions.URLContexts];
     }
 }
 
