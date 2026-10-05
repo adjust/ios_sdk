@@ -7,6 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		076C08EA306FE90B00667B4A /* SceneDelegate.m in Sources */ = {isa = PBXBuildFile; fileRef = 076C08E9306FE90B00667B4A /* SceneDelegate.m */; };
 		07FFD16D2FADC8C8006C2164 /* ATAAdjustDelegateThirdPartySharing.m in Sources */ = {isa = PBXBuildFile; fileRef = 07FFD16C2FADC8C8006C2164 /* ATAAdjustDelegateThirdPartySharing.m */; };
 		0A584D7D2C3E98CF0071A651 /* AdjustSigSdk.xcframework in Frameworks */ = {isa = PBXBuildFile; fileRef = 0A584D7B2C3E98CF0071A651 /* AdjustSigSdk.xcframework */; };
 		0A584D7E2C3E98CF0071A651 /* AdjustSigSdk.xcframework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = 0A584D7B2C3E98CF0071A651 /* AdjustSigSdk.xcframework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
@@ -63,6 +64,8 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
+		076C08E8306FE90B00667B4A /* SceneDelegate.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = SceneDelegate.h; sourceTree = "<group>"; };
+		076C08E9306FE90B00667B4A /* SceneDelegate.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = SceneDelegate.m; sourceTree = "<group>"; };
 		07FFD16B2FADC8C8006C2164 /* ATAAdjustDelegateThirdPartySharing.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = ATAAdjustDelegateThirdPartySharing.h; sourceTree = "<group>"; };
 		07FFD16C2FADC8C8006C2164 /* ATAAdjustDelegateThirdPartySharing.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = ATAAdjustDelegateThirdPartySharing.m; sourceTree = "<group>"; };
 		0A584D7B2C3E98CF0071A651 /* AdjustSigSdk.xcframework */ = {isa = PBXFileReference; expectedSignature = "AppleDeveloperProgram:QGUGW9AUMK:adeven GmbH"; lastKnownFileType = wrapper.xcframework; name = AdjustSigSdk.xcframework; path = ../../AdjustSignature/AdjustSigSdk.xcframework; sourceTree = "<group>"; };
@@ -179,6 +182,8 @@
 				6FFCFE5D2007978300467F01 /* ATAAdjustCommandExecutor.m */,
 				6F08422A2007769F00568A31 /* AppDelegate.h */,
 				6F08422B2007769F00568A31 /* AppDelegate.m */,
+				076C08E8306FE90B00667B4A /* SceneDelegate.h */,
+				076C08E9306FE90B00667B4A /* SceneDelegate.m */,
 				6F08422D2007769F00568A31 /* ViewController.h */,
 				6F08422E2007769F00568A31 /* ViewController.m */,
 				6F0842302007769F00568A31 /* Main.storyboard */,
@@ -352,6 +357,7 @@
 				6F3A5E9F2018CE3A000AACD0 /* ATLUtil.m in Sources */,
 				524BACA7221C4EE800624F6C /* PSWebSocketInflater.m in Sources */,
 				6FFCFE72200797D100467F01 /* ATAAdjustDelegateSessionSuccess.m in Sources */,
+				076C08EA306FE90B00667B4A /* SceneDelegate.m in Sources */,
 				6FFCFE6D200797D100467F01 /* ATAAdjustDelegateAttribution.m in Sources */,
 				6F666C9D2C00C80A005A6D90 /* ATLNetworking.m in Sources */,
 				524BACB2221D583700624F6C /* ATLControlWebSocketClient.m in Sources */,
