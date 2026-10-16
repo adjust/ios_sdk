@@ -326,6 +326,20 @@ static NSString * fbAppIdStatic = nil;
             setExternalDeviceIdInDelay: function(externalDeviceId) {
                 this._postMessage("adjust_setExternalDeviceIdInDelay", { "externalDeviceId" : externalDeviceId });
             },
+
+            setExternalUserId: function(externalUserId) {
+                this._postMessage("adjust_setExternalUserId", { "externalUserId" : externalUserId });
+            },
+
+            getExternalUserId: function(getExternalUserIdCallback) {
+                const callbackId = window.randomCallbackIdWithPrefix("adjust_getExternalUserId");
+                this._handleGetterFromObjC(getExternalUserIdCallback, callbackId);
+                this._postMessage("adjust_getExternalUserId", null, callbackId);
+            },
+
+            removeExternalUserId: function() {
+                this._postMessage("adjust_removeExternalUserId");
+            },
         };
 
         // AdjustEvent

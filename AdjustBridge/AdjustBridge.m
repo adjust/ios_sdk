@@ -217,6 +217,15 @@ static NSUInteger const kADJWBMaxCallbackIdLength = 128;
     } else if ([methodName isEqual:ADJWBSetExternalDeviceIdInDelayMethodName]) {
         NSString *externalDeviceId = [parameters objectForKey:@"externalDeviceId"];
         [Adjust setExternalDeviceIdInDelay:externalDeviceId];
+    } else if ([methodName isEqual:ADJWBSetExternalUserIdMethodName]) {
+        NSString *externalUserId = [parameters objectForKey:@"externalUserId"];
+        [Adjust setExternalUserId:externalUserId];
+    } else if ([methodName isEqual:ADJWBGetExternalUserIdMethodName]) {
+        [Adjust externalUserIdWithCompletionHandler:^(NSString * _Nullable externalUserId) {
+            [self execJsCallbackWithId:callbackId callbackData:externalUserId];
+        }];
+    } else if ([methodName isEqual:ADJWBRemoveExternalUserIdMethodName]) {
+        [Adjust removeExternalUserId];
     } else if ([methodName isEqual:ADJWBSetTestOptionsMethodName]) {
         [self setTestOptions:parameters];
     } else if ([methodName isEqual:ADJWBFBPixelEventMethodName]) {

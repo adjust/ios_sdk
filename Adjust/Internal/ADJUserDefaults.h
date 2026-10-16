@@ -97,4 +97,8 @@
 
 + (void)removeThirdPartySharingResult;
 
++ (void)setExternalUserId:(NSString *)externalUserId;
+
++ (NSString *)getExternalUserId;
+
 @end

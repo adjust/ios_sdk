@@ -344,6 +344,24 @@ static dispatch_once_t onceToken = 0;
     }
 }
 
++ (void)setExternalUserId:(nonnull NSString *)externalUserId {
+    @synchronized (self) {
+        [[Adjust getInstance] setExternalUserId:externalUserId];
+    }
+}
+
++ (void)externalUserIdWithCompletionHandler:(nonnull ADJExternalUserIdGetterBlock)completion {
+    @synchronized (self) {
+        [[Adjust getInstance] externalUserIdWithCompletionHandler:completion];
+    }
+}
+
++ (void)removeExternalUserId {
+    @synchronized (self) {
+        [[Adjust getInstance] removeExternalUserId];
+    }
+}
+
 + (void)setTestOptions:(NSDictionary *)testOptions {
     @synchronized (self) {
         if ([testOptions[@"teardown"] boolValue]) {
@@ -992,6 +1010,47 @@ static dispatch_once_t onceToken = 0;
     }
 
     [self.activityHandler endFirstSessionDelay];
+}
+
+- (void)setExternalUserId:(nonnull NSString *)externalUserId {
+    if ([ADJUtil isNull:externalUserId]) {
+        [self.logger error:@"Skipping setExternalUserId - external user ID is nil"];
+        return;
+    }
+    if (![externalUserId isKindOfClass:[NSString class]]) {
+        [self.logger error:@"Skipping setExternalUserId - external user ID is not a string"];
+        return;
+    }
+    if (externalUserId.length == 0) {
+        [self.logger error:@"Skipping setExternalUserId - external user ID is empty"];
+        return;
+    }
+
+    [ADJUserDefaults setExternalUserId:externalUserId];
+}
+
+- (void)externalUserIdWithCompletionHandler:(nonnull ADJExternalUserIdGetterBlock)completion {
+    if (completion == nil) {
+        [self.logger error:@"Completion block for getting external user ID can't be null"];
+        return;
+    }
+
+    NSString *storedExternalUserId = [ADJUserDefaults getExternalUserId];
+    NSString *externalUserId = storedExternalUserId.length > 0 ? storedExternalUserId : nil;
+    __block ADJExternalUserIdGetterBlock localExternalUserIdCallback = completion;
+    [ADJUtil launchInMainThread:^{
+        localExternalUserIdCallback(externalUserId);
+    }];
+}
+
+- (void)removeExternalUserId {
+    if ([ADJUserDefaults getExternalUserId] == nil) {
+        [self.logger warn:@"Skipping removeExternalUserId - external user ID was never set"];
+        return;
+    }
+
+    // empty string (as opposed to a missing value) marks the user as logged out
+    [ADJUserDefaults setExternalUserId:@""];
 }
 
 - (void)teardown {
