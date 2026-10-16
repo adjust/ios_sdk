@@ -65,6 +65,13 @@ static NSString * internalTestUrlOverwrite = nil;
     return internalRequestTimeout;
 }
 
++ (double)packageRequestTimeout {
+    if (internalRequestTimeout == -1) {
+        return 30;                 // 30 seconds
+    }
+    return internalRequestTimeout;
+}
+
 + (NSNumber *)attStatus {
     return internalAttStatus;
 }

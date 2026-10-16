@@ -32,9 +32,13 @@ static const char * const kInternalQueueName    = "io.adjust.PackageQueue";
 @property (nonatomic, weak) id<ADJActivityHandler> activityHandler;
 @property (nonatomic, weak) id<ADJLogger> logger;
 @property (nonatomic, assign) NSInteger lastPackageRetriesCount;
+@property (nonatomic, assign) NSInteger dnsRetriesCount;
 @property (nonatomic, assign) BOOL isRetrying;
 @property (nonatomic, assign) NSTimeInterval retryStartedAt;
 @property (nonatomic, assign) double totalWaitTime;
+@property (nonatomic, assign) NSTimeInterval localRetryDueAt;
+@property (nonatomic, assign) NSTimeInterval localRetryWaitTime;
+@property (nonatomic, assign) NSTimeInterval lastBackoffInterruptAt;
 
 @end
 
@@ -54,6 +58,7 @@ static const char * const kInternalQueueName    = "io.adjust.PackageQueue";
     self.lastPackageRetriesCount = 0;
     self.isRetrying = NO;
     self.totalWaitTime = 0.0;
+    self.lastBackoffInterruptAt = -60;
 
     [ADJUtil launchInQueue:self.internalQueue
                 selfInject:self
@@ -83,6 +88,14 @@ static const char * const kInternalQueueName    = "io.adjust.PackageQueue";
     }];
 }
 
+- (void)interruptBackoff {
+    [ADJUtil launchInQueue:self.internalQueue
+                selfInject:self
+                     block:^(ADJPackageHandler* selfI) {
+        [selfI interruptBackoffI:selfI];
+    }];
+}
+
 - (void)responseCallback:(ADJResponseData *)responseData {
     if (responseData.jsonResponse) {
         [self.logger debug:@"Got JSON response with message: %@", responseData.message];
@@ -104,6 +117,7 @@ static const char * const kInternalQueueName    = "io.adjust.PackageQueue";
 
 - (void)sendNextPackage:(ADJResponseData *)responseData {
     self.lastPackageRetriesCount = 0;
+    self.dnsRetriesCount = 0;
     self.isRetrying = NO;
     self.retryStartedAt = 0.0;
 
@@ -126,8 +140,6 @@ static const char * const kInternalQueueName    = "io.adjust.PackageQueue";
         self.retryStartedAt = [[NSDate date] timeIntervalSince1970];
     }
 
-    self.lastPackageRetriesCount++;
-
     [ADJUtil launchInQueue:self.internalQueue
                 selfInject:self
                      block:^(ADJPackageHandler* selfI) {
@@ -136,12 +148,21 @@ static const char * const kInternalQueueName    = "io.adjust.PackageQueue";
 
     NSTimeInterval waitTime;
     if (responseData.retryInMilli != nil) {
+        self.lastPackageRetriesCount++;
         waitTime = [responseData.retryInMilli intValue] / 1000.0;
 
         [self.logger verbose:@"Waiting for %@ seconds before retrying with retry_in",
          [ADJUtil secondsNumberFormat:waitTime]];
     } else {
         waitTime = [self retryPackageUsingBackoffWithResponse:responseData];
+        [ADJUtil launchInQueue:self.internalQueue
+                    selfInject:self
+                         block:^(ADJPackageHandler* selfI) {
+            [selfI scheduleLocalRetryI:selfI
+                              waitTime:waitTime
+                               package:responseData.sdkPackage];
+        }];
+        return;
     }
 
     dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(waitTime * NSEC_PER_SEC)),
@@ -159,20 +180,82 @@ static const char * const kInternalQueueName    = "io.adjust.PackageQueue";
 
 - (NSTimeInterval)retryPackageUsingBackoffWithResponse:(ADJResponseData *)responseData {
     NSTimeInterval waitTime;
+    NSInteger retries;
     if (responseData.activityKind == ADJActivityKindSession
         && [ADJUserDefaults getInstallTracked] == NO)
     {
-        waitTime = [ADJUtil waitingTime:self.lastPackageRetriesCount
+        self.lastPackageRetriesCount++;
+        retries = self.lastPackageRetriesCount;
+        waitTime = [ADJUtil waitingTime:retries
                         backoffStrategy:self.backoffStrategyForInstallSession];
+    } else if (responseData.isDnsFailure) {
+        self.dnsRetriesCount++;
+        retries = self.dnsRetriesCount;
+        waitTime = [ADJUtil waitingTime:retries
+                        backoffStrategy:[ADJBackoffStrategy backoffStrategyWithType:ADJDnsWait]];
     } else {
-        waitTime = [ADJUtil waitingTime:self.lastPackageRetriesCount
+        self.lastPackageRetriesCount++;
+        retries = self.lastPackageRetriesCount;
+        waitTime = [ADJUtil waitingTime:retries
                         backoffStrategy:self.backoffStrategy];
     }
 
     [self.logger verbose:@"Waiting for %@ seconds before retrying the %d time",
-     [ADJUtil secondsNumberFormat:waitTime], self.lastPackageRetriesCount];
+     [ADJUtil secondsNumberFormat:waitTime], retries];
 
     return waitTime;
+}
+
+- (void)scheduleLocalRetryI:(ADJPackageHandler *)selfI
+                   waitTime:(NSTimeInterval)waitTime
+                    package:(ADJActivityPackage *)package
+{
+    NSTimeInterval dueAt = [NSProcessInfo processInfo].systemUptime + waitTime;
+    selfI.localRetryDueAt = dueAt;
+    selfI.localRetryWaitTime = waitTime;
+
+    dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(waitTime * NSEC_PER_SEC)),
+                   selfI.internalQueue, ^{
+        if (selfI.localRetryDueAt != dueAt) {
+            return;
+        }
+        selfI.localRetryDueAt = 0;
+        [selfI.logger verbose:@"Package handler finished waiting to retry"];
+        if (selfI.sendingSemaphore == nil) {
+            [selfI.logger error:@"Sending semaphore is nil"];
+            return;
+        }
+        dispatch_semaphore_signal(selfI.sendingSemaphore);
+        package.waitBeforeSend += waitTime;
+        [selfI sendFirstPackage];
+    });
+}
+
+- (void)interruptBackoffI:(ADJPackageHandler *)selfI {
+    NSTimeInterval dueAt = selfI.localRetryDueAt;
+    if (dueAt == 0 || selfI.paused || selfI.packageQueue.count == 0) {
+        return;
+    }
+
+    NSTimeInterval now = [NSProcessInfo processInfo].systemUptime;
+    if (now - selfI.lastBackoffInterruptAt < 60) {
+        return;
+    }
+    selfI.lastBackoffInterruptAt = now;
+    selfI.localRetryDueAt = 0;
+
+    ADJActivityPackage *headPackage = [selfI.packageQueue objectAtIndex:0];
+    if ([headPackage isKindOfClass:[ADJActivityPackage class]]) {
+        headPackage.waitBeforeSend += MAX(0, selfI.localRetryWaitTime - (dueAt - now));
+    }
+
+    [selfI.logger verbose:@"Package handler interrupting backoff on foreground"];
+    if (selfI.sendingSemaphore == nil) {
+        [selfI.logger error:@"Sending semaphore is nil"];
+        return;
+    }
+    dispatch_semaphore_signal(selfI.sendingSemaphore);
+    [selfI sendFirstI:selfI];
 }
 
 - (void)pauseSending {
@@ -239,7 +322,7 @@ startsSending:(BOOL)startsSending
     selfI.requestHandler =
     [[ADJRequestHandler alloc] initWithResponseCallback:self
                                             urlStrategy:urlStrategy
-                                         requestTimeout:[ADJAdjustFactory requestTimeout]
+                                         requestTimeout:[ADJAdjustFactory packageRequestTimeout]
                                     adjustConfiguration:activityHandler.adjustConfigCopy
                                         activityHandler:activityHandler];
     selfI.logger = ADJAdjustFactory.logger;

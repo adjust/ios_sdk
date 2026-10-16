@@ -19,6 +19,7 @@
 + (double)subsessionInterval;
 + (double)requestTimeout;
 + (double)verifyRequestTimeout;
++ (double)packageRequestTimeout;
 + (NSNumber *)attStatus;
 + (NSString *)idfa;
 + (NSTimeInterval)timerInterval;

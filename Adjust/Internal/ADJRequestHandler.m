@@ -24,6 +24,7 @@ static NSString * const ADJMethodPOST = @"MethodPOST";
 
 @property (nonatomic, strong) ADJUrlStrategy *urlStrategy;
 @property (nonatomic, assign) double requestTimeout;
+@property (nonatomic, assign) BOOL wereAllFailuresDns;
 @property (nonatomic, weak) id<ADJResponseCallback> responseCallback;
 @property (nonatomic, strong) ADJConfig *adjustConfig;
 
@@ -54,6 +55,7 @@ static NSString * const ADJMethodPOST = @"MethodPOST";
     }
     self.urlStrategy = urlStrategy;
     self.requestTimeout = requestTimeout;
+    self.wereAllFailuresDns = YES;
     self.responseCallback = responseCallback;
     self.adjustConfig = adjustConfig;
     self.activityHandler = activityHandler;
@@ -284,16 +286,22 @@ authorizationHeader:(NSString *)authorizationHeader
                             responseData:responseData];
             if (responseData.jsonResponse != nil) {
                 [self.logger debug:@"Request succeeded with current URL strategy"];
+                self.wereAllFailuresDns = YES;
                 [self.urlStrategy resetAfterSuccess];
                 [self.responseCallback responseCallback:responseData];
             } else {
                 [responseData.sdkPackage addError:responseData.errorCode];
+                if (!responseData.isDnsFailure) {
+                    self.wereAllFailuresDns = NO;
+                }
                 if ([self.urlStrategy shouldRetryAfterFailure:responseData.activityKind]) {
                     [self.logger debug:@"Request failed with current URL strategy, but it will be retried with new one"];
                     [self retryWithResponseData:responseData
                                  methodTypeInfo:methodTypeInfo];
                 } else {
                     [self.logger debug:@"Request failed with current URL strategy and it will not be retried"];
+                    responseData.isDnsFailure = self.wereAllFailuresDns;
+                    self.wereAllFailuresDns = YES;
                     //  Stop retrying with different type and return to caller
                     [self.responseCallback responseCallback:responseData];
                 }
@@ -402,6 +410,12 @@ authorizationHeader:(NSString *)authorizationHeader
     if (responseError != nil) {
         responseData.message = responseError.description;
         responseData.errorCode = [NSNumber numberWithInteger:responseError.code];
+        responseData.isDnsFailure = [responseError.domain isEqualToString:NSURLErrorDomain]
+            && (responseError.code == NSURLErrorCannotFindHost
+                || responseError.code == NSURLErrorDNSLookupFailed
+                || responseError.code == NSURLErrorNotConnectedToInternet
+                || responseError.code == NSURLErrorInternationalRoamingOff
+                || responseError.code == NSURLErrorDataNotAllowed);
         return;
     }
     if ([ADJUtil isNull:data]) {
@@ -469,7 +483,7 @@ authorizationHeader:(NSString *)authorizationHeader
     [request setValue:@"application/x-www-form-urlencoded" forHTTPHeaderField:@"Content-Type"];
     [request setValue:clientSdk forHTTPHeaderField:@"Client-Sdk"];
     // in case of beta release, specify build version here
-    [request setValue:@"6" forHTTPHeaderField:@"Beta-Version"];
+    [request setValue:@"67" forHTTPHeaderField:@"Beta-Version"];
 
     NSMutableArray<NSString *> *kvParameters =
         [NSMutableArray arrayWithCapacity:mergedParameters.count];
@@ -512,7 +526,7 @@ authorizationHeader:(NSString *)authorizationHeader
     request.HTTPMethod = @"GET";
     [request setValue:clientSdk forHTTPHeaderField:@"Client-Sdk"];
     // in case of beta release, specify build version here
-    [request setValue:@"6" forHTTPHeaderField:@"Beta-Version"];
+    [request setValue:@"67" forHTTPHeaderField:@"Beta-Version"];
     return request;
 }
 

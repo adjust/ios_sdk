@@ -13,7 +13,8 @@ typedef NS_ENUM(NSInteger, ADJBackoffStrategyType) {
     ADJShortWait = 1,
     ADJTestWait = 2,
     ADJNoWait = 3,
-    ADJNoRetry = 4
+    ADJNoRetry = 4,
+    ADJDnsWait = 5
 };
 
 @interface ADJBackoffStrategy : NSObject

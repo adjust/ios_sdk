@@ -23,6 +23,7 @@
 
 - (void)addPackage:(ADJActivityPackage *)package;
 - (void)sendFirstPackage;
+- (void)interruptBackoff;
 - (void)pauseSending;
 - (void)resumeSending;
 - (void)updatePackagesWithAttStatus:(int)attStatus;

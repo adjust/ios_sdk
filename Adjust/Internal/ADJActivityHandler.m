@@ -1234,6 +1234,9 @@ const BOOL kSkanRegisterLockWindow = NO;
     [selfI startForegroundTimerI:selfI];
     [selfI.logger verbose:@"Subsession start"];
     [selfI startI:selfI];
+    if (selfI.packageHandler != nil && !selfI.adjustConfig.isSendingInBackgroundEnabled) {
+        [selfI.packageHandler interruptBackoff];
+    }
 }
 
 - (void)handleAppBackgroundI:(ADJActivityHandler *)selfI {

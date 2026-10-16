@@ -41,6 +41,8 @@ typedef NS_ENUM(int, ADJTrackingState) {
 
 @property (nonatomic, assign) BOOL willRetry;
 
+@property (nonatomic, assign) BOOL isDnsFailure;
+
 @property (nonatomic, assign) ADJTrackingState trackingState;
 
 @property (nonatomic, strong) NSDictionary *jsonResponse;
