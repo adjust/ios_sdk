@@ -1083,7 +1083,11 @@
     NSString *testCallbackId = [parameters objectForKey:@"testCallbackId"][0];
 
     [Adjust externalUserIdWithCompletionHandler:^(NSString * _Nullable externalUserId) {
-        [self.testLibrary addInfoToSend:@"external_user_id" value:externalUserId];
+        if (externalUserId != nil) {
+            [self.testLibrary addInfoToSend:@"external_user_id" value:externalUserId];
+        } else {
+            [self.testLibrary addInfoToSend:@"external_user_id" value:@"nil"];
+        }
         [self.testLibrary addInfoToSend:@"test_callback_id" value:testCallbackId];
         [self.testLibrary sendInfoToServer:self.extraPath];
     }];
