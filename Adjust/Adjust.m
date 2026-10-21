@@ -1027,6 +1027,9 @@ static dispatch_once_t onceToken = 0;
     }
 
     [ADJUserDefaults setExternalUserId:externalUserId];
+    if (self.activityHandler != nil) {
+        [self.activityHandler setExternalUserId:externalUserId];
+    }
 }
 
 - (void)externalUserIdWithCompletionHandler:(nonnull ADJExternalUserIdGetterBlock)completion {
@@ -1049,8 +1052,10 @@ static dispatch_once_t onceToken = 0;
         return;
     }
 
-    // empty string (as opposed to a missing value) marks the user as logged out
     [ADJUserDefaults setExternalUserId:@""];
+    if (self.activityHandler != nil) {
+        [self.activityHandler removeExternalUserId];
+    }
 }
 
 - (void)teardown {

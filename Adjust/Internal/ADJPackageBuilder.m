@@ -1029,8 +1029,12 @@ NSString * const ADJOdmInfoParameter = @"odm_info";
 }
 
 - (void)injectExternalUserIdToParameters:(NSMutableDictionary *)parameters {
-    // nil - never set, empty string - removed, otherwise - currently set
-    NSString *externalUserId = [ADJUserDefaults getExternalUserId];
+    // 1. nil - never set, empty string - removed, otherwise - currently set
+    // 2. the attribution handler builds its package on its own queue without internal state,
+    // so it reads the stored value instead of the one applied in call order
+    NSString *externalUserId = self.internalState != nil
+        ? self.internalState.externalUserId
+        : [ADJUserDefaults getExternalUserId];
     if (externalUserId == nil) {
         return;
     }

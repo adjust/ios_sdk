@@ -283,6 +283,7 @@ const BOOL kSkanRegisterLockWindow = NO;
     }
 
     self.internalState = [[ADJInternalState alloc] init];
+    self.internalState.externalUserId = [ADJUserDefaults getExternalUserId];
 
     if (savedPreLaunch.enabled != nil) {
         BOOL newEnabled = [savedPreLaunch.enabled boolValue];
@@ -787,6 +788,23 @@ const BOOL kSkanRegisterLockWindow = NO;
                                         isPreLaunch:YES
                                           withBlock:^(ADJActivityHandler * selfI) {
         [selfI removeGlobalPartnerParametersI:selfI];
+    }];
+}
+
+- (void)setExternalUserId:(NSString *)externalUserId {
+    NSString *externalUserIdSnapshot = [externalUserId copy];
+    [self.firstSessionDelayManager processApiAction:@"set external user id"
+                                        isPreLaunch:NO
+                                          withBlock:^(ADJActivityHandler * selfI) {
+        [selfI setExternalUserIdI:selfI externalUserId:externalUserIdSnapshot];
+    }];
+}
+
+- (void)removeExternalUserId {
+    [self.firstSessionDelayManager processApiAction:@"remove external user id"
+                                        isPreLaunch:NO
+                                          withBlock:^(ADJActivityHandler * selfI) {
+        [selfI removeExternalUserIdI:selfI];
     }];
 }
 
@@ -1725,6 +1743,7 @@ const BOOL kSkanRegisterLockWindow = NO;
                                            createdAt:now
                                           odmEnabled:selfI.isOdmEnabled
                     remoteTriggerCallbackImplemented:[selfI.adjustDelegate respondsToSelector:@selector(adjustRemoteTriggerReceived:)]];
+    purchaseVerificationBuilder.internalState = selfI.internalState;
 
     ADJActivityPackage *purchaseVerificationPackage =
     [purchaseVerificationBuilder buildPurchaseVerificationPackageWithEvent:event];
@@ -3225,6 +3244,15 @@ remainsPausedMessage:(NSString *)remainsPausedMessage
     }
     selfI.globalParameters.partnerParameters = nil;
     [selfI writeGlobalPartnerParametersI:selfI];
+}
+
+- (void)setExternalUserIdI:(ADJActivityHandler *)selfI
+            externalUserId:(NSString *)externalUserId {
+    selfI.internalState.externalUserId = externalUserId;
+}
+
+- (void)removeExternalUserIdI:(ADJActivityHandler *)selfI {
+    selfI.internalState.externalUserId = @"";
 }
 
 - (void)preLaunchActionsI:(ADJActivityHandler *)selfI

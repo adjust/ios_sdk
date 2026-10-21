@@ -22,6 +22,7 @@
 @property (nonatomic, assign) BOOL firstLaunch;
 @property (nonatomic, assign) BOOL sessionResponseProcessed;
 @property (nonatomic, assign) BOOL waitingForAttStatus;
+@property (nonatomic, copy) NSString * _Nullable externalUserId;
 
 - (BOOL)isEnabled;
 - (BOOL)isDisabled;
@@ -120,6 +121,9 @@
 - (void)removeGlobalPartnerParameterForKey:(NSString *_Nonnull)key;
 - (void)removeGlobalCallbackParameters;
 - (void)removeGlobalPartnerParameters;
+
+- (void)setExternalUserId:(NSString *_Nonnull)externalUserId;
+- (void)removeExternalUserId;
 
 - (void)trackThirdPartySharing:(nonnull ADJThirdPartySharing *)thirdPartySharing;
 - (void)trackMeasurementConsent:(BOOL)enabled;
