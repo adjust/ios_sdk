@@ -1014,7 +1014,7 @@ static dispatch_once_t onceToken = 0;
 
 - (void)setExternalUserId:(nonnull NSString *)externalUserId {
     if ([ADJUtil isNull:externalUserId]) {
-        [self.logger error:@"Skipping setExternalUserId - external user ID is nil"];
+        [self.logger error:@"External user ID can't be nil"];
         return;
     }
     if (![externalUserId isKindOfClass:[NSString class]]) {
