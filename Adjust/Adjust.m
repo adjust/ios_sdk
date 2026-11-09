@@ -1022,7 +1022,7 @@ static dispatch_once_t onceToken = 0;
         return;
     }
     if (externalUserId.length == 0) {
-        [self.logger error:@"Skipping setExternalUserId - external user ID is empty"];
+        [self.logger error:@"External user ID can't be empty"];
         return;
     }
 
