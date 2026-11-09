@@ -1048,7 +1048,7 @@ static dispatch_once_t onceToken = 0;
 
 - (void)removeExternalUserId {
     if ([ADJUserDefaults getExternalUserId] == nil) {
-        [self.logger warn:@"Skipping removeExternalUserId - external user ID was never set"];
+        [self.logger warn:@"External user ID was never set"];
         return;
     }
 
