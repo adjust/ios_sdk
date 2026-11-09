@@ -1018,7 +1018,7 @@ static dispatch_once_t onceToken = 0;
         return;
     }
     if (![externalUserId isKindOfClass:[NSString class]]) {
-        [self.logger error:@"Skipping setExternalUserId - external user ID is not a string"];
+        [self.logger error:@"External user ID must be a string"];
         return;
     }
     if (externalUserId.length == 0) {
