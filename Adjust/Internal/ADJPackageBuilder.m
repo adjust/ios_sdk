@@ -164,8 +164,10 @@ NSString * const ADJOdmInfoParameter = @"odm_info";
     return gdprPackage;
 }
 
-- (ADJActivityPackage *)buildThirdPartySharingPackage:(nonnull ADJThirdPartySharing *)thirdPartySharing {
-    NSMutableDictionary *parameters = [self getThirdPartySharingParameters:thirdPartySharing];
+- (ADJActivityPackage *)buildThirdPartySharingPackage:(nonnull ADJThirdPartySharing *)thirdPartySharing
+                                       externalUserId:(nullable NSString *)externalUserId {
+    NSMutableDictionary *parameters = [self getThirdPartySharingParameters:thirdPartySharing
+                                                            externalUserId:externalUserId];
     ADJActivityPackage *tpsPackage = [self defaultActivityPackage];
     tpsPackage.path = @"/third_party_sharing";
     tpsPackage.activityKind = ADJActivityKindThirdPartySharing;
@@ -175,8 +177,10 @@ NSString * const ADJOdmInfoParameter = @"odm_info";
     return tpsPackage;
 }
 
-- (ADJActivityPackage *)buildMeasurementConsentPackage:(BOOL)enabled {
-    NSMutableDictionary *parameters = [self getMeasurementConsentParameters:enabled];
+- (ADJActivityPackage *)buildMeasurementConsentPackage:(BOOL)enabled
+                                        externalUserId:(nullable NSString *)externalUserId {
+    NSMutableDictionary *parameters = [self getMeasurementConsentParameters:enabled
+                                                             externalUserId:externalUserId];
     ADJActivityPackage *mcPackage = [self defaultActivityPackage];
     mcPackage.path = @"/measurement_consent";
     mcPackage.activityKind = ADJActivityKindMeasurementConsent;
@@ -730,7 +734,8 @@ NSString * const ADJOdmInfoParameter = @"odm_info";
     return parameters;
 }
 
-- (NSMutableDictionary *)getThirdPartySharingParameters:(nonnull ADJThirdPartySharing *)thirdPartySharing {
+- (NSMutableDictionary *)getThirdPartySharingParameters:(nonnull ADJThirdPartySharing *)thirdPartySharing
+                                         externalUserId:(nullable NSString *)externalUserId {
     NSMutableDictionary *parameters = [NSMutableDictionary dictionary];
 
     [ADJPackageBuilder parameters:parameters setString:self.adjustConfig.appToken forKey:@"app_token"];
@@ -748,7 +753,7 @@ NSString * const ADJOdmInfoParameter = @"odm_info";
     [ADJPackageBuilder parameters:parameters setString:self.packageParams.deviceType forKey:@"device_type"];
     [ADJPackageBuilder parameters:parameters setString:self.adjustConfig.environment forKey:@"environment"];
     [ADJPackageBuilder parameters:parameters setString:self.adjustConfig.externalDeviceId forKey:@"external_device_id"];
-    [self injectExternalUserIdToParameters:parameters];
+    [self injectExternalUserId:externalUserId toParameters:parameters];
     [ADJPackageBuilder parameters:parameters setString:self.packageParams.fbAnonymousId forKey:@"fb_anon_id"];
     [ADJPackageBuilder parameters:parameters setString:self.packageParams.installedAt forKey:@"installed_at"];
     [ADJPackageBuilder parameters:parameters setBool:YES forKey:@"needs_response_details"];
@@ -793,7 +798,8 @@ NSString * const ADJOdmInfoParameter = @"odm_info";
     return parameters;
 }
 
-- (NSMutableDictionary *)getMeasurementConsentParameters:(BOOL)enabled {
+- (NSMutableDictionary *)getMeasurementConsentParameters:(BOOL)enabled
+                                          externalUserId:(nullable NSString *)externalUserId {
     NSMutableDictionary *parameters = [NSMutableDictionary dictionary];
 
     [ADJPackageBuilder parameters:parameters setString:self.adjustConfig.appToken forKey:@"app_token"];
@@ -811,7 +817,7 @@ NSString * const ADJOdmInfoParameter = @"odm_info";
     [ADJPackageBuilder parameters:parameters setString:self.packageParams.deviceType forKey:@"device_type"];
     [ADJPackageBuilder parameters:parameters setString:self.adjustConfig.environment forKey:@"environment"];
     [ADJPackageBuilder parameters:parameters setString:self.adjustConfig.externalDeviceId forKey:@"external_device_id"];
-    [self injectExternalUserIdToParameters:parameters];
+    [self injectExternalUserId:externalUserId toParameters:parameters];
     [ADJPackageBuilder parameters:parameters setString:self.packageParams.fbAnonymousId forKey:@"fb_anon_id"];
     [ADJPackageBuilder parameters:parameters setString:self.packageParams.installedAt forKey:@"installed_at"];
     [ADJPackageBuilder parameters:parameters setBool:YES forKey:@"needs_response_details"];
@@ -1035,6 +1041,11 @@ NSString * const ADJOdmInfoParameter = @"odm_info";
     NSString *externalUserId = self.internalState != nil
         ? self.internalState.externalUserId
         : [ADJUserDefaults getExternalUserId];
+    [self injectExternalUserId:externalUserId toParameters:parameters];
+}
+
+- (void)injectExternalUserId:(nullable NSString *)externalUserId
+                toParameters:(NSMutableDictionary *)parameters {
     if (externalUserId == nil) {
         return;
     }

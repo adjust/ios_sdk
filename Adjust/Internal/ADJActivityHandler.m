@@ -122,8 +122,8 @@ const BOOL kSkanRegisterLockWindow = NO;
 @property (nonatomic, strong) ADJPackageParams *packageParams;
 @property (nonatomic, strong) ADJGlobalParameters *globalParameters;
 @property (nonatomic, strong) ADJFirstSessionDelayManager *firstSessionDelayManager;
-@property (nonatomic, strong) NSMutableArray<ADJThirdPartySharing *> *cachedAdjustThirdPartySharingArray;
-@property (nonatomic, copy) NSNumber *_Nullable cachedLastMeasurementConsentTrack;
+@property (nonatomic, strong) NSMutableArray<activityHandlerBlockI> *cachedAdjustThirdPartySharingArray;
+@property (nonatomic, copy) activityHandlerBlockI _Nullable cachedLastMeasurementConsentAction;
 
 
 // weak for object that Activity Handler does not "own"
@@ -817,20 +817,24 @@ const BOOL kSkanRegisterLockWindow = NO;
     }];
 }
 
-- (void)trackThirdPartySharing:(nonnull ADJThirdPartySharing *)thirdPartySharing {
+- (void)trackThirdPartySharing:(nonnull ADJThirdPartySharing *)thirdPartySharing
+                externalUserId:(nullable NSString *)externalUserId {
     ADJThirdPartySharing *thirdPartySharingSnapshot = [thirdPartySharing copy];
     [self.firstSessionDelayManager processApiAction:@"track third party sharing"
                                         isPreLaunch:YES
                                           withBlock:^(ADJActivityHandler * selfI) {
-        [selfI tryTrackThirdPartySharingI:thirdPartySharingSnapshot];
+        [selfI tryTrackThirdPartySharingI:thirdPartySharingSnapshot
+                           externalUserId:externalUserId];
     }];
 }
 
-- (void)trackMeasurementConsent:(BOOL)enabled {
+- (void)trackMeasurementConsent:(BOOL)enabled
+                 externalUserId:(nullable NSString *)externalUserId {
     [self.firstSessionDelayManager processApiAction:@"track measurement consent"
                                         isPreLaunch:YES
                                           withBlock:^(ADJActivityHandler * selfI) {
-        [selfI tryTrackMeasurementConsentI:enabled];
+        [selfI tryTrackMeasurementConsentI:enabled
+                            externalUserId:externalUserId];
     }];
 }
 
@@ -1513,9 +1517,10 @@ const BOOL kSkanRegisterLockWindow = NO;
     [selfI.packageHandler sendFirstPackage];
 }
 
-- (void)tryTrackThirdPartySharingI:(nonnull ADJThirdPartySharing *)thirdPartySharing {
+- (void)tryTrackThirdPartySharingI:(nonnull ADJThirdPartySharing *)thirdPartySharing
+                    externalUserId:(nullable NSString *)externalUserId {
     if ([self canTrackThirdPartySharing]) {
-        [self trackThirdPartySharingI:thirdPartySharing];
+        [self trackThirdPartySharingI:thirdPartySharing externalUserId:externalUserId];
         return;
     }
 
@@ -1523,10 +1528,13 @@ const BOOL kSkanRegisterLockWindow = NO;
         self.cachedAdjustThirdPartySharingArray = [[NSMutableArray alloc] init];
     }
 
-    [self.cachedAdjustThirdPartySharingArray addObject:thirdPartySharing];
+    [self.cachedAdjustThirdPartySharingArray addObject:^(ADJActivityHandler *selfI) {
+        [selfI trackThirdPartySharingI:thirdPartySharing externalUserId:externalUserId];
+    }];
 }
 
-- (void)trackThirdPartySharingI:(nonnull ADJThirdPartySharing *)thirdPartySharing {
+- (void)trackThirdPartySharingI:(nonnull ADJThirdPartySharing *)thirdPartySharing
+                 externalUserId:(nullable NSString *)externalUserId {
     double now = [NSDate.date timeIntervalSince1970];
 
     // build package
@@ -1541,7 +1549,8 @@ const BOOL kSkanRegisterLockWindow = NO;
                                           odmEnabled:self.isOdmEnabled
                     remoteTriggerCallbackImplemented:[self.adjustDelegate respondsToSelector:@selector(adjustRemoteTriggerReceived:)]];
     tpsBuilder.internalState = self.internalState;
-    ADJActivityPackage *dtpsPackage = [tpsBuilder buildThirdPartySharingPackage:thirdPartySharing];
+    ADJActivityPackage *dtpsPackage = [tpsBuilder buildThirdPartySharingPackage:thirdPartySharing
+                                                                 externalUserId:externalUserId];
 
     [self.packageHandler addPackage:dtpsPackage];
     [self.packageHandler sendFirstPackage];
@@ -1565,16 +1574,20 @@ const BOOL kSkanRegisterLockWindow = NO;
     return YES;
 }
 
-- (void)tryTrackMeasurementConsentI:(BOOL)enabled {
-    if (![self canTrackMeasurementConsent] ) {
-        self.cachedLastMeasurementConsentTrack = @(enabled);
+- (void)tryTrackMeasurementConsentI:(BOOL)enabled
+                     externalUserId:(nullable NSString *)externalUserId {
+    if (![self canTrackMeasurementConsent]) {
+        self.cachedLastMeasurementConsentAction = ^(ADJActivityHandler *selfI) {
+            [selfI trackMeasurementConsentI:enabled externalUserId:externalUserId];
+        };
         return;
     }
 
-    [self trackMeasurementConsentI:enabled];
+    [self trackMeasurementConsentI:enabled externalUserId:externalUserId];
 }
 
-- (void)trackMeasurementConsentI:(BOOL)enabled {
+- (void)trackMeasurementConsentI:(BOOL)enabled
+                  externalUserId:(nullable NSString *)externalUserId {
     double now = [NSDate.date timeIntervalSince1970];
 
     // build package
@@ -1589,7 +1602,8 @@ const BOOL kSkanRegisterLockWindow = NO;
                                           odmEnabled:self.isOdmEnabled
                     remoteTriggerCallbackImplemented:[self.adjustDelegate respondsToSelector:@selector(adjustRemoteTriggerReceived:)]];
     mcBuilder.internalState = self.internalState;
-    ADJActivityPackage *mcPackage = [mcBuilder buildMeasurementConsentPackage:enabled];
+    ADJActivityPackage *mcPackage = [mcBuilder buildMeasurementConsentPackage:enabled
+                                                               externalUserId:externalUserId];
 
     [self.packageHandler addPackage:mcPackage];
     [self.packageHandler sendFirstPackage];
@@ -2274,19 +2288,19 @@ const BOOL kSkanRegisterLockWindow = NO;
     if (selfI.cachedAdjustThirdPartySharingArray != nil
         && [selfI canTrackThirdPartySharing])
     {
-        for (ADJThirdPartySharing *thirdPartySharing
+        for (activityHandlerBlockI trackThirdPartySharingActionI
              in selfI.cachedAdjustThirdPartySharingArray)
         {
-            [selfI trackThirdPartySharingI:thirdPartySharing];
+            trackThirdPartySharingActionI(selfI);
         }
     }
     selfI.cachedAdjustThirdPartySharingArray = nil;
 
-    if (selfI.cachedLastMeasurementConsentTrack != nil && [self canTrackMeasurementConsent]) {
-        [selfI trackMeasurementConsentI:
-         [selfI.cachedLastMeasurementConsentTrack boolValue]];
+    activityHandlerBlockI trackMeasurementConsentActionI = selfI.cachedLastMeasurementConsentAction;
+    if (trackMeasurementConsentActionI != nil && [selfI canTrackMeasurementConsent]) {
+        trackMeasurementConsentActionI(selfI);
     }
-    selfI.cachedLastMeasurementConsentTrack = nil;
+    selfI.cachedLastMeasurementConsentAction = nil;
 }
 
 
@@ -3256,11 +3270,12 @@ remainsPausedMessage:(NSString *)remainsPausedMessage
 }
 
 - (void)preLaunchActionsI:(ADJActivityHandler *)selfI
-    preLaunchActionsArray:(NSArray*)preLaunchActionsArray
+    preLaunchActionsArray:(NSMutableArray *)preLaunchActionsArray
 {
     for (activityHandlerBlockI activityHandlerActionI in preLaunchActionsArray) {
         activityHandlerActionI(selfI);
     }
+    [preLaunchActionsArray removeAllObjects];
 }
 
 #pragma mark - notifications
@@ -3412,7 +3427,8 @@ remainsPausedMessage:(NSString *)remainsPausedMessage
                     remoteTriggerCallbackImplemented:[selfI.adjustDelegate respondsToSelector:@selector(adjustRemoteTriggerReceived:)]];
     tpsBuilder.internalState = selfI.internalState;
 
-    ADJActivityPackage *dtpsPackage = [tpsBuilder buildThirdPartySharingPackage:thirdPartySharing];
+    ADJActivityPackage *dtpsPackage = [tpsBuilder buildThirdPartySharingPackage:thirdPartySharing
+                                                                 externalUserId:selfI.internalState.externalUserId];
     [selfI.packageHandler addPackage:dtpsPackage];
     [selfI.packageHandler sendFirstPackage];
 }

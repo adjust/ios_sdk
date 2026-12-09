@@ -72,9 +72,11 @@
 
 - (ADJActivityPackage * _Nullable)buildGdprPackage;
 
-- (ADJActivityPackage * _Nullable)buildThirdPartySharingPackage:(nonnull ADJThirdPartySharing *)thirdPartySharing;
+- (ADJActivityPackage * _Nullable)buildThirdPartySharingPackage:(nonnull ADJThirdPartySharing *)thirdPartySharing
+                                                 externalUserId:(nullable NSString *)externalUserId;
 
-- (ADJActivityPackage * _Nullable)buildMeasurementConsentPackage:(BOOL)enabled;
+- (ADJActivityPackage * _Nullable)buildMeasurementConsentPackage:(BOOL)enabled
+                                                  externalUserId:(nullable NSString *)externalUserId;
 
 - (ADJActivityPackage * _Nullable)buildSubscriptionPackage:(ADJAppStoreSubscription * _Nullable)subscription;
 
