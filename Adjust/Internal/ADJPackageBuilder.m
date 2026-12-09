@@ -1052,7 +1052,9 @@ NSString * const ADJOdmInfoParameter = @"odm_info";
 
     BOOL isLoggedIn = externalUserId.length > 0;
     if (isLoggedIn) {
-        [ADJPackageBuilder parameters:parameters setString:externalUserId forKey:@"external_user_id"];
+        NSString *encodedExternalUserId = [ADJUtil obfuscateExternalUserId:externalUserId
+                                                                  appToken:self.adjustConfig.appToken];
+        [ADJPackageBuilder parameters:parameters setString:encodedExternalUserId forKey:@"external_user_id"];
     }
     [ADJPackageBuilder parameters:parameters setBool:isLoggedIn forKey:@"external_user_logged_in"];
 }

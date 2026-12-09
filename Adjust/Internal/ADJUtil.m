@@ -934,6 +934,24 @@ static NSString * const kDateFormat                 = @"yyyy-MM-dd'T'HH:mm:ss.SS
     return [hexString copy];
 }
 
++ (NSString *)obfuscateExternalUserId:(NSString *)externalUserId appToken:(NSString *)appToken {
+    NSMutableData *packedId = [[externalUserId dataUsingEncoding:NSUTF8StringEncoding] mutableCopy];
+    NSData *tokenData = [appToken dataUsingEncoding:NSUTF8StringEncoding];
+    NSUInteger idLength = packedId.length;
+    NSUInteger tokenLength = tokenData.length;
+    if (idLength == 0 || tokenLength == 0) {
+        return nil;
+    }
+
+    uint8_t *idBytes = packedId.mutableBytes;
+    const uint8_t *tokenBytes = tokenData.bytes;
+    for (NSUInteger index = 0; index < idLength; index++) {
+        idBytes[index] ^= tokenBytes[index % tokenLength];
+    }
+
+    return [ADJAdditions adjEncodeBase64:packedId];
+}
+
 + (BOOL)contains:(NSDictionary *)dictionary
         key:(NSString *)key
         value:(NSString *)value {
