@@ -171,7 +171,7 @@ activityHandler:(id<ADJActivityHandler>)activityHandler
     }
 
     // get the package but keep it in the queue until processing is complete
-    ADJActivityPackage *purchaseVerificationPackage = [self.packageQueue objectAtIndex:0];
+    ADJActivityPackage *purchaseVerificationPackage = [selfI.packageQueue objectAtIndex:0];
 
     if (![purchaseVerificationPackage isKindOfClass:[ADJActivityPackage class]]) {
         [selfI.logger error:@"Failed to read purchase_verification package"];
