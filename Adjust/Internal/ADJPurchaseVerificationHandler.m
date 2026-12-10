@@ -67,7 +67,6 @@ static const char * const kInternalQueueName = "com.adjust.PurchaseVerificationQ
                 selfInject:self
                      block:^(ADJPurchaseVerificationHandler *selfI) {
         selfI.paused = YES;
-        selfI.isSendingPurchaseVerificationPackage = NO;
         selfI.lastPackageRetryInMilli = nil;
     }];
 }
@@ -215,11 +214,20 @@ activityHandler:(id<ADJActivityHandler>)activityHandler
 }
 
 - (void)responseCallback:(ADJResponseData *)responseData {
+    [ADJUtil launchInQueue:self.internalQueue
+                selfInject:self
+                     block:^(ADJPurchaseVerificationHandler *selfI) {
+        [selfI responseCallbackI:selfI responseData:responseData];
+    }];
+}
+
+- (void)responseCallbackI:(ADJPurchaseVerificationHandler *)selfI
+             responseData:(ADJResponseData *)responseData {
     // reset flag to indicate we're done processing this package
-    self.isSendingPurchaseVerificationPackage = NO;
-    
+    selfI.isSendingPurchaseVerificationPackage = NO;
+
     if (!responseData.jsonResponse) {
-        [self.logger error:
+        [selfI.logger error:
             @"Could not get purchase_verification JSON response with message: %@", responseData.message];
         ADJPurchaseVerificationResult *verificationResult = [[ADJPurchaseVerificationResult alloc] init];
         verificationResult.verificationStatus = @"not_verified";
@@ -230,35 +238,35 @@ activityHandler:(id<ADJActivityHandler>)activityHandler
         // check if any package response contains information that user has opted out.
         // if yes, disable SDK and flush any potentially stored packages that happened afterwards.
         if (responseData.trackingState == ADJTrackingStateOptedOut) {
-            [self.activityHandler setTrackingStateOptedOut];
+            [selfI.activityHandler setTrackingStateOptedOut];
             return;
         }
 
         // check if backend requested retry_in delay
         if (responseData.retryInMilli != nil) {
-            self.lastPackageRetryInMilli = responseData.retryInMilli;
-            [self.logger error:@"Retrying purchase_verification package with retry in %d ms",
+            selfI.lastPackageRetryInMilli = responseData.retryInMilli;
+            [selfI.logger error:@"Retrying purchase_verification package with retry in %d ms",
              [responseData.retryInMilli intValue]];
-            
+
             // package stays in queue - schedule retry
-            [self sendNextPurchaseVerificationPackage];
+            [selfI sendNextPurchaseVerificationPackage];
             return;
         }
 
         // reset retry counter after successful response
-        self.lastPackageRetryInMilli = nil;
+        selfI.lastPackageRetryInMilli = nil;
     }
 
     // processing is complete - remove the package from queue
-    if (self.packageQueue.count > 0) {
-        [self.packageQueue removeObjectAtIndex:0];
+    if (selfI.packageQueue.count > 0) {
+        [selfI.packageQueue removeObjectAtIndex:0];
     }
 
     // finish package tracking without retrying / backoff
-    [self.activityHandler finishedTracking:responseData];
-    
+    [selfI.activityHandler finishedTracking:responseData];
+
     // process next package in queue if any
-    [self sendNextPurchaseVerificationPackage];
+    [selfI sendNextPurchaseVerificationPackage];
 }
 
 - (NSNumber *)waitTimeTimeInterval {
