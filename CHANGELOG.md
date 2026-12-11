@@ -1,3 +1,15 @@
+### Version 5.9.0 (11th December 2026)
+#### Added
+- Added support for external user ID, a custom value that you can assign to a user. You can set, read and remove it by calling the `setExternalUserId:`, `externalUserIdWithCompletionHandler:` and `removeExternalUserId` methods of the `Adjust` API.
+
+#### Fixed
+- Fixed a crash in purchase verification that could occur when the app lost focus while a verification request was in flight.
+
+#### Changed
+- CocoaPods trunk is read-only since 2nd December 2026, so this version is not published there. Use Swift Package Manager (recommended) or Carthage.
+
+---
+
 ### Version 5.8.2 (16th November 2026)
 #### Added
 - Added `AdjustGoogleOdmPlugin` Swift Package Manager package.
