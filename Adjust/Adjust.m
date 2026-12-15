@@ -617,29 +617,23 @@ static dispatch_once_t onceToken = 0;
 
 - (void)trackThirdPartySharing:(nonnull ADJThirdPartySharing *)thirdPartySharing {
     ADJThirdPartySharing *thirdPartySharingSnapshot = [thirdPartySharing copy];
-    NSString *externalUserIdSnapshot = [[ADJUserDefaults getExternalUserId] copy];
     if ([self checkActivityHandler:@"track third party sharing"]) {
-        [self.activityHandler trackThirdPartySharing:thirdPartySharingSnapshot
-                                      externalUserId:externalUserIdSnapshot];
+        [self.activityHandler trackThirdPartySharing:thirdPartySharingSnapshot];
         return;
     }
     [self.savedPreLaunch.preLaunchActionsArray addObject:^(ADJActivityHandler *activityHandler) {
-        [activityHandler tryTrackThirdPartySharingI:thirdPartySharingSnapshot
-                                     externalUserId:externalUserIdSnapshot];
+        [activityHandler tryTrackThirdPartySharingI:thirdPartySharingSnapshot];
     }];
 }
 
 - (void)trackMeasurementConsent:(BOOL)enabled {
-    NSString *externalUserIdSnapshot = [[ADJUserDefaults getExternalUserId] copy];
     if (![self checkActivityHandler:@"track measurement consent"]) {
         [self.savedPreLaunch.preLaunchActionsArray addObject:^(ADJActivityHandler *activityHandler) {
-            [activityHandler tryTrackMeasurementConsentI:enabled
-                                          externalUserId:externalUserIdSnapshot];
+            [activityHandler tryTrackMeasurementConsentI:enabled];
         }];
         return;
     }
-    [self.activityHandler trackMeasurementConsent:enabled
-                                   externalUserId:externalUserIdSnapshot];
+    [self.activityHandler trackMeasurementConsent:enabled];
 }
 
 - (void)trackAppStoreSubscription:(ADJAppStoreSubscription *)subscription {

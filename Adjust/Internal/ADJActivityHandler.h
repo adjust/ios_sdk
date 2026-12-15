@@ -125,10 +125,8 @@
 - (void)setExternalUserId:(NSString *_Nonnull)externalUserId;
 - (void)removeExternalUserId;
 
-- (void)trackThirdPartySharing:(nonnull ADJThirdPartySharing *)thirdPartySharing
-                externalUserId:(nullable NSString *)externalUserId;
-- (void)trackMeasurementConsent:(BOOL)enabled
-                 externalUserId:(nullable NSString *)externalUserId;
+- (void)trackThirdPartySharing:(nonnull ADJThirdPartySharing *)thirdPartySharing;
+- (void)trackMeasurementConsent:(BOOL)enabled;
 - (void)trackAppStoreSubscription:(ADJAppStoreSubscription * _Nullable)subscription;
 - (void)updateAndTrackAttStatusFromUserCallback:(int)newAttStatusFromUser;
 - (void)trackAdRevenue:(ADJAdRevenue * _Nullable)adRevenue;
@@ -177,10 +175,8 @@
 - (void)removeGlobalCallbackParametersI:(ADJActivityHandler *_Nonnull)selfI;
 - (void)removeGlobalPartnerParametersI:(ADJActivityHandler *_Nonnull)selfI;
 
-- (void)tryTrackThirdPartySharingI:(nonnull ADJThirdPartySharing *)thirdPartySharing
-                    externalUserId:(nullable NSString *)externalUserId;
-- (void)tryTrackMeasurementConsentI:(BOOL)enabled
-                     externalUserId:(nullable NSString *)externalUserId;
+- (void)tryTrackThirdPartySharingI:(nonnull ADJThirdPartySharing *)thirdPartySharing;
+- (void)tryTrackMeasurementConsentI:(BOOL)enabled;
 @end
 
 
@@ -199,6 +195,7 @@
 
 
 - (BOOL)wasSet;
+- (BOOL)isDelayActive;
 
 @end
 
