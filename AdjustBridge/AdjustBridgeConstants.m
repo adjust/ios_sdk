@@ -41,6 +41,11 @@ NSString * const ADJWBAddGlobalPartnerParameterMethodName = @"adjust_addGlobalPa
 NSString * const ADJWBRemoveGlobalPartnerParameterMethodName = @"adjust_removeGlobalPartnerParameter";
 NSString * const ADJWBRemoveGlobalPartnerParametersMethodName = @"adjust_removeGlobalPartnerParameters";
 
+// AdjustWebbridge External User ID method name
+NSString * const ADJWBSetExternalUserIdMethodName = @"adjust_setExternalUserId";
+NSString * const ADJWBGetExternalUserIdMethodName = @"adjust_getExternalUserId";
+NSString * const ADJWBRemoveExternalUserIdMethodName = @"adjust_removeExternalUserId";
+
 // AdjustWebbridge Getter APIs method name
 NSString * const ADJWBIsEnabledMethodName = @"adjust_isEnabled";
 NSString * const ADJWBGetSdkVersionMethodName = @"adjust_getSdkVersion";

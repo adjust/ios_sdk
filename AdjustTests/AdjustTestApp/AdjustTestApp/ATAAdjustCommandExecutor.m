@@ -125,6 +125,12 @@
         [self idfvGetter:parameters];
     } else if ([methodName isEqualToString:@"sdkVersionGetter"]) {
         [self sdkVersionGetter:parameters];
+    } else if ([methodName isEqualToString:@"setExternalUserId"]) {
+        [self setExternalUserId:parameters];
+    } else if ([methodName isEqualToString:@"removeExternalUserId"]) {
+        [self removeExternalUserId:parameters];
+    } else if ([methodName isEqualToString:@"externalUserIdGetter"]) {
+        [self externalUserIdGetter:parameters];
     }
 }
 
@@ -1059,6 +1065,29 @@
 
     [Adjust sdkVersionWithCompletionHandler:^(NSString * _Nullable sdkVersion) {
         [self.testLibrary addInfoToSend:@"sdk_version" value:sdkVersion];
+        [self.testLibrary addInfoToSend:@"test_callback_id" value:testCallbackId];
+        [self.testLibrary sendInfoToServer:self.extraPath];
+    }];
+}
+
+- (void)setExternalUserId:(NSDictionary *)parameters {
+    NSString *externalUserId = [parameters objectForKey:@"externalUserId"][0];
+    [Adjust setExternalUserId:externalUserId];
+}
+
+- (void)removeExternalUserId:(NSDictionary *)parameters {
+    [Adjust removeExternalUserId];
+}
+
+- (void)externalUserIdGetter:(NSDictionary *)parameters {
+    NSString *testCallbackId = [parameters objectForKey:@"testCallbackId"][0];
+
+    [Adjust externalUserIdWithCompletionHandler:^(NSString * _Nullable externalUserId) {
+        if (externalUserId != nil) {
+            [self.testLibrary addInfoToSend:@"external_user_id" value:externalUserId];
+        } else {
+            [self.testLibrary addInfoToSend:@"external_user_id" value:@"nil"];
+        }
         [self.testLibrary addInfoToSend:@"test_callback_id" value:testCallbackId];
         [self.testLibrary sendInfoToServer:self.extraPath];
     }];

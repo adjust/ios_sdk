@@ -41,6 +41,10 @@ FOUNDATION_EXPORT NSString * const ADJWBAddGlobalPartnerParameterMethodName;
 FOUNDATION_EXPORT NSString * const ADJWBRemoveGlobalPartnerParameterMethodName;
 FOUNDATION_EXPORT NSString * const ADJWBRemoveGlobalPartnerParametersMethodName;
 
+FOUNDATION_EXPORT NSString * const ADJWBSetExternalUserIdMethodName;
+FOUNDATION_EXPORT NSString * const ADJWBGetExternalUserIdMethodName;
+FOUNDATION_EXPORT NSString * const ADJWBRemoveExternalUserIdMethodName;
+
 FOUNDATION_EXPORT NSString * const ADJWBGetSdkVersionMethodName;
 FOUNDATION_EXPORT NSString * const ADJWBGetIdfaMethodName;
 FOUNDATION_EXPORT NSString * const ADJWBGetIdfvMethodName;

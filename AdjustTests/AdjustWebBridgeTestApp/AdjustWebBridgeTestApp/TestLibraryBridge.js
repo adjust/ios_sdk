@@ -864,6 +864,30 @@ AdjustCommandExecutor.prototype.sdkVersionGetter = function(params) {
     });
 };
 
+AdjustCommandExecutor.prototype.setExternalUserId = function(params) {
+    var externalUserId = getFirstValue(params, 'externalUserId');
+    Adjust.setExternalUserId(externalUserId);
+};
+
+AdjustCommandExecutor.prototype.removeExternalUserId = function(params) {
+    Adjust.removeExternalUserId();
+};
+
+AdjustCommandExecutor.prototype.externalUserIdGetter = function(params) {
+    var extraPath = this.extraPath;
+    var testCallbackId = getFirstValue(params, 'testCallbackId');
+
+    Adjust.getExternalUserId(function(externalUserId) {
+        if (externalUserId != null) {
+            addInfoToSend('external_user_id', externalUserId);
+        } else {
+            addInfoToSend('external_user_id', 'nil');
+        }
+        addInfoToSend('test_callback_id', testCallbackId);
+        sendInfoToServer(extraPath);
+    });
+};
+
 // Util
 function getValues(params, key) {
     if (key in params) {

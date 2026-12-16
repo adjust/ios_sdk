@@ -283,6 +283,7 @@ const BOOL kSkanRegisterLockWindow = NO;
     }
 
     self.internalState = [[ADJInternalState alloc] init];
+    self.internalState.externalUserId = [ADJUserDefaults getExternalUserId];
 
     if (savedPreLaunch.enabled != nil) {
         BOOL newEnabled = [savedPreLaunch.enabled boolValue];
@@ -787,6 +788,29 @@ const BOOL kSkanRegisterLockWindow = NO;
                                         isPreLaunch:YES
                                           withBlock:^(ADJActivityHandler * selfI) {
         [selfI removeGlobalPartnerParametersI:selfI];
+    }];
+}
+
+- (void)setExternalUserId:(NSString *)externalUserId {
+    if ([self.firstSessionDelayManager isDelayActive]) {
+        return;
+    }
+    NSString *externalUserIdSnapshot = [externalUserId copy];
+    [self.firstSessionDelayManager processApiAction:@"set external user id"
+                                        isPreLaunch:NO
+                                          withBlock:^(ADJActivityHandler * selfI) {
+        [selfI setExternalUserIdI:selfI externalUserId:externalUserIdSnapshot];
+    }];
+}
+
+- (void)removeExternalUserId {
+    if ([self.firstSessionDelayManager isDelayActive]) {
+        return;
+    }
+    [self.firstSessionDelayManager processApiAction:@"remove external user id"
+                                        isPreLaunch:NO
+                                          withBlock:^(ADJActivityHandler * selfI) {
+        [selfI removeExternalUserIdI:selfI];
     }];
 }
 
@@ -1725,6 +1749,7 @@ const BOOL kSkanRegisterLockWindow = NO;
                                            createdAt:now
                                           odmEnabled:selfI.isOdmEnabled
                     remoteTriggerCallbackImplemented:[selfI.adjustDelegate respondsToSelector:@selector(adjustRemoteTriggerReceived:)]];
+    purchaseVerificationBuilder.internalState = selfI.internalState;
 
     ADJActivityPackage *purchaseVerificationPackage =
     [purchaseVerificationBuilder buildPurchaseVerificationPackageWithEvent:event];
@@ -3227,6 +3252,15 @@ remainsPausedMessage:(NSString *)remainsPausedMessage
     [selfI writeGlobalPartnerParametersI:selfI];
 }
 
+- (void)setExternalUserIdI:(ADJActivityHandler *)selfI
+            externalUserId:(NSString *)externalUserId {
+    selfI.internalState.externalUserId = externalUserId;
+}
+
+- (void)removeExternalUserIdI:(ADJActivityHandler *)selfI {
+    selfI.internalState.externalUserId = @"";
+}
+
 - (void)preLaunchActionsI:(ADJActivityHandler *)selfI
     preLaunchActionsArray:(NSArray*)preLaunchActionsArray
 {
@@ -3535,7 +3569,12 @@ typedef NS_ENUM(NSUInteger, ADJDelayState) {
         return;
     }
 
-    [self initSdkBlock:self.initBlock strongActivityHandler:strongActivityHandler];
+    NSString *externalUserId = [ADJUserDefaults getExternalUserId];
+    void (^initBlock)(ADJActivityHandler *selfI, BOOL isInactive) = self.initBlock;
+    [self initSdkBlock:^(ADJActivityHandler *selfI, BOOL isInactive) {
+        selfI.internalState.externalUserId = externalUserId;
+        initBlock(selfI, isInactive);
+    } strongActivityHandler:strongActivityHandler];
 
     return;
 }
@@ -3602,6 +3641,10 @@ typedef NS_ENUM(NSUInteger, ADJDelayState) {
 
 - (BOOL)wasSet {
     return self.delayState != ADJDelayStateNotSet;
+}
+
+- (BOOL)isDelayActive {
+    return self.delayState == ADJDelayStateStarted;
 }
 
 - (void)initSdkBlock:

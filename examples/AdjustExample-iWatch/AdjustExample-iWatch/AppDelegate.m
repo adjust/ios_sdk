@@ -30,19 +30,24 @@
     return YES;
 }
 
-- (BOOL)application:(UIApplication *)app openURL:(NSURL *)url options:(NSDictionary<UIApplicationOpenURLOptionsKey,id> *)options {
-    NSLog(@"Scheme based deep link opened an app: %@", url);
-    // add your code below to handle deep link
-    // (e.g., open deep link content)
-    // url object contains the deep link
-
-    // Call the below method to send deep link to Adjust backend
-    [Adjust processDeeplink:[[ADJDeeplink alloc] initWithDeeplink:url]];
-    return YES;
-}
-
 - (void)adjustAttributionChanged:(ADJAttribution *)attribution {
     NSLog(@"adjust attribution %@", attribution);
+}
+
+- (void)session:(WCSession *)session activationDidCompleteWithState:(WCSessionActivationState)activationState error:(nullable NSError *)error {
+    if (error != nil) {
+        NSLog(@"WCSession activation failed with error: %@", error);
+    } else {
+        NSLog(@"WCSession activated with state: %ld", (long)activationState);
+    }
+}
+
+- (void)sessionDidBecomeInactive:(WCSession *)session {
+}
+
+- (void)sessionDidDeactivate:(WCSession *)session {
+    // Re-activate the session on the new Apple Watch after switching watches.
+    [session activateSession];
 }
 
 - (void)session:(WCSession *)session didReceiveMessage:(NSDictionary<NSString *,id> *)message replyHandler:(void (^)(NSDictionary<NSString *,id> * _Nonnull))replyHandler {
@@ -85,69 +90,17 @@
     }
 }
 
-// watchOS 1.x
-/*
-- (void)application:(UIApplication *)application handleWatchKitExtensionRequest:(NSDictionary *)userInfo reply:(void (^)(NSDictionary *))reply {
-    if ([[userInfo objectForKey:@"request"] isEqualToString:@"event_simple"]) {
-        NSLog(@"Received request from Apple Watch to track simple event.");
-
-        [[AdjustTrackingHelper sharedInstance] trackSimpleEvent];
-
-        NSDictionary *response = @{@"response" : @"ack"};
-        reply(response);
-
-        [[AdjustLoggingHelper sharedInstance] logText:@"Simple event tracked!"];
-    } else if ([[userInfo objectForKey:@"request"] isEqualToString:@"event_revenue"]) {
-        NSLog(@"Received request from Apple Watch to track revenue event.");
-
-        [[AdjustTrackingHelper sharedInstance] trackRevenueEvent];
-
-        NSDictionary *response = @{@"response" : @"ack"};
-        reply(response);
-
-        [[AdjustLoggingHelper sharedInstance] logText:@"Revenue event tracked!"];
-    } else if ([[userInfo objectForKey:@"request"] isEqualToString:@"event_callback"]) {
-        NSLog(@"Received request from Apple Watch to track simple event.");
-
-        [[AdjustTrackingHelper sharedInstance] trackCallbackEvent];
-
-        NSDictionary *response = @{@"response" : @"ack"};
-        reply(response);
-
-        [[AdjustLoggingHelper sharedInstance] logText:@"Callback event tracked!"];
-    } else if ([[userInfo objectForKey:@"request"] isEqualToString:@"event_partner"]) {
-        NSLog(@"Received request from Apple Watch to track simple event.");
-
-        [[AdjustTrackingHelper sharedInstance] trackPartnerEvent];
-
-        NSDictionary *response = @{@"response" : @"ack"};
-        reply(response);
-        
-        [[AdjustLoggingHelper sharedInstance] logText:@"Partner event tracked!"];
-    }
-}
- */
-
-- (void)applicationWillResignActive:(UIApplication *)application {
-    // Sent when the application is about to move from active to inactive state. This can occur for certain types of temporary interruptions (such as an incoming phone call or SMS message) or when the user quits the application and it begins the transition to the background state.
-    // Use this method to pause ongoing tasks, disable timers, and throttle down OpenGL ES frame rates. Games should use this method to pause the game.
-}
-
-- (void)applicationDidEnterBackground:(UIApplication *)application {
-    // Use this method to release shared resources, save user data, invalidate timers, and store enough application state information to restore your application to its current state in case it is terminated later.
-    // If your application supports background execution, this method is called instead of applicationWillTerminate: when the user quits.
-}
-
-- (void)applicationWillEnterForeground:(UIApplication *)application {
-    // Called as part of the transition from the background to the inactive state; here you can undo many of the changes made on entering the background.
-}
-
-- (void)applicationDidBecomeActive:(UIApplication *)application {
-    // Restart any tasks that were paused (or not yet started) while the application was inactive. If the application was previously in the background, optionally refresh the user interface.
-}
-
 - (void)applicationWillTerminate:(UIApplication *)application {
     // Called when the application is about to terminate. Save data if appropriate. See also applicationDidEnterBackground:.
+}
+
+#pragma mark - UISceneSession lifecycle
+
+- (UISceneConfiguration *)application:(UIApplication *)application configurationForConnectingSceneSession:(UISceneSession *)connectingSceneSession options:(UISceneConnectionOptions *)options {
+    return [[UISceneConfiguration alloc] initWithName:@"Default Configuration" sessionRole:connectingSceneSession.role];
+}
+
+- (void)application:(UIApplication *)application didDiscardSceneSessions:(NSSet<UISceneSession *> *)sceneSessions {
 }
 
 @end

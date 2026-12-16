@@ -74,6 +74,8 @@ typedef void (^isInactiveInjected)(BOOL);
 
 + (NSString *)pushTokenDataAsString:(NSData *)pushTokenData;
 
++ (NSString *)obfuscateExternalUserId:(NSString *)externalUserId appToken:(NSString *)appToken;
+
 + (BOOL)isNull:(id)value;
 
 + (BOOL)isNotNull:(id)value;

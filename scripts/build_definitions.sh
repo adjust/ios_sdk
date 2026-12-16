@@ -237,6 +237,12 @@ Usage: $0 [options]
       XCODE14PLUS=1
     fi
 
+    # temporary guard which ensures that frameworks are being built with Xcode 26 for iOS 12-14 compatibility
+    if [[ "$major" != "26" ]]; then
+      echo -e "${RED}[ADJUST][BUILD]: Frameworks must be built with Xcode 26, but Xcode ${major}.${minor} is selected. ${NC}"
+      exit 1
+    fi
+
     SDK_VERSION=$(head -n 1 VERSION)
     echo "$SDK_VERSION"
 

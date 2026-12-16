@@ -2,7 +2,7 @@
 //  Adjust.h
 //  Adjust SDK
 //
-//  V5.8.2
+//  V5.9.0
 //  Created by Christian Wellenbrock (@wellle) on 23rd July 2013.
 //  Copyright (c) 2012-Present Adjust GmbH. All rights reserved.
 //
@@ -31,6 +31,7 @@ typedef void(^ADJAdidGetterBlock)(NSString * _Nullable adid);
 typedef void(^ADJIsEnabledGetterBlock)(BOOL isEnabled);
 typedef void(^ADJVerificationResultBlock)(ADJPurchaseVerificationResult * _Nonnull verificationResult);
 typedef void(^ADJThirdPartySharingGetterBlock)(ADJThirdPartySharingResult * _Nullable result);
+typedef void(^ADJExternalUserIdGetterBlock)(NSString * _Nullable externalUserId);
 
 /**
  * Constants for our supported tracking environments.
@@ -362,6 +363,32 @@ extern NSString * __nonnull const ADJEnvironmentProduction;
  * @brief End the first session delay that can be configured on ADJConfig instance.
  */
 + (void)endFirstSessionDelay;
+
+/**
+ * @brief Set custom defined unique user ID.
+ *
+ * @param externalUserId External user ID. Can't be nil or empty.
+ *
+ * @note Make sure to have a UNIQUE external ID for each user.
+ *       The ID is persisted and sent with every subsequent package until removed.
+ */
++ (void)setExternalUserId:(nonnull NSString *)externalUserId;
+
+/**
+ * @brief Get stored unique user ID through a callback.
+ *
+ * @param completion Completion block to get the external user ID delivered to.
+ *
+ * @note If user ID was never set or was removed, nil is delivered.
+ */
++ (void)externalUserIdWithCompletionHandler:(nonnull ADJExternalUserIdGetterBlock)completion;
+
+/**
+ * @brief Remove stored unique user ID.
+ *
+ * @note Subsequent packages will report that the user is logged out.
+ */
++ (void)removeExternalUserId;
 
 /**
  * Obtain singleton Adjust object.
