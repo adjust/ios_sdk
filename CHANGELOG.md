@@ -1,4 +1,4 @@
-### Version 5.9.0 (11th December 2026)
+### Version 5.9.0 (16th December 2026)
 #### Added
 - Added support for external user ID, a custom value that you can assign to a user. You can set, read and remove it by calling the `setExternalUserId:`, `externalUserIdWithCompletionHandler:` and `removeExternalUserId` methods of the `Adjust` API.
 
